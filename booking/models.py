@@ -11,6 +11,7 @@ class Booking(models.Model):
 	]
 
 	reference = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+	session_key = models.CharField(max_length=40, db_index=True)
 	mode = models.CharField(max_length=8, choices=MODES)
 	origin = models.CharField(max_length=100)
 	destination = models.CharField(max_length=100)

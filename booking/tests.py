@@ -1,3 +1,57 @@
-from django.test import TestCase
+from datetime import date, timedelta
 
-# Create your tests here.
+from django.test import TestCase
+from django.urls import reverse
+
+from .models import Booking
+
+
+class SearchTests(TestCase):
+	def test_search_renders_each_travel_mode(self):
+		for mode, label in [('flight', 'Flights'), ('train', 'Trains'), ('bus', 'Buses')]:
+			with self.subTest(mode=mode):
+				response = self.client.get(reverse('booking:search'), {'mode': mode})
+				self.assertEqual(response.status_code, 200)
+				self.assertContains(response, f'{label} to Boston')
+
+	def test_sorted_results_keep_original_fare_selection(self):
+		response = self.client.get(reverse('booking:search'), {'mode': 'train', 'sort': 'price'})
+		self.assertEqual(response.context['journeys'][0]['fare'], 39)
+		self.assertEqual(response.context['journeys'][0]['index'], 1)
+
+
+class BookingTests(TestCase):
+	def test_selected_fare_is_saved_and_shown(self):
+		departure = date.today() + timedelta(days=2)
+		response = self.client.post(reverse('booking:create'), {
+			'mode': 'train',
+			'journey': '1',
+			'origin': 'New York',
+			'destination': 'Boston',
+			'departure': departure.isoformat(),
+			'return_date': '',
+			'trip': 'oneway',
+			'passengers': '2',
+		})
+		self.assertEqual(response.status_code, 302)
+		booking = Booking.objects.get()
+		self.assertEqual(booking.fare, 39)
+		self.assertEqual(booking.total, 78)
+		self.assertEqual(booking.session_key, self.client.session.session_key)
+		confirmation = self.client.get(response.url)
+		self.assertContains(confirmation, 'Your next trip is taking shape.')
+
+	def test_booking_is_not_visible_to_another_session(self):
+		departure = date.today() + timedelta(days=2)
+		response = self.client.post(reverse('booking:create'), {
+			'mode': 'bus',
+			'journey': '0',
+			'origin': 'New York',
+			'destination': 'Boston',
+			'departure': departure.isoformat(),
+			'trip': 'oneway',
+			'passengers': '1',
+		})
+		other_client = self.client_class()
+		self.assertEqual(other_client.get(response.url).status_code, 404)
+		self.assertNotContains(other_client.get(reverse('booking:list')), 'New York')

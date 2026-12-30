@@ -45,7 +45,7 @@ def search(request):
 	except ValueError:
 		passengers = 1
 
-	journeys = list(JOURNEYS[mode])
+	journeys = [dict(journey, index=index) for index, journey in enumerate(JOURNEYS[mode])]
 	sort = request.GET.get('sort', 'recommended')
 	if sort == 'price':
 		journeys.sort(key=lambda journey: journey['fare'])
@@ -97,7 +97,10 @@ def create_booking(request):
 		messages.error(request, 'Please choose valid travel dates and search again.')
 		return redirect('booking:search')
 
+	if not request.session.session_key:
+		request.session.create()
 	booking = Booking.objects.create(
+		session_key=request.session.session_key,
 		mode=mode,
 		origin=origin,
 		destination=destination,
@@ -111,10 +114,10 @@ def create_booking(request):
 
 
 def booking_detail(request, reference):
-	booking = get_object_or_404(Booking, reference=reference)
+	booking = get_object_or_404(Booking, reference=reference, session_key=request.session.session_key)
 	return render(request, 'booking/confirmation.html', {'booking': booking})
 
 
 def my_bookings(request):
-	bookings = Booking.objects.order_by('-created_at')[:20]
+	bookings = Booking.objects.filter(session_key=request.session.session_key or '').order_by('-created_at')[:20]
 	return render(request, 'booking/my_bookings.html', {'bookings': bookings})
