@@ -1,0 +1,41 @@
+{% extends 'booking/base.html' %}
+{% load static %}
+{% block title %}Sign in — Safar{% endblock %}
+{% block content %}
+<main class="shell page-main auth-page-main">
+  <section class="auth-layout" aria-label="Sign in to Safar">
+    <aside class="auth-visual">
+      <img src="{% static 'img/safar-journey.svg' %}" alt="">
+      <div class="auth-visual-copy">
+        <div class="hero-eyebrow">Travel, your way</div>
+        <h1>Good journeys bring us closer.</h1>
+        <p>Pick up where you left off and keep every trip in reach.</p>
+      </div>
+    </aside>
+    <div class="auth-panel">
+      <div class="auth-content">
+        <div class="eyebrow">Welcome back</div>
+        <h2>Sign in to Safar</h2>
+        <p class="auth-intro">Your next journey is just around the corner.</p>
+        <form class="auth-form" method="post">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ next }}">
+          {% if form.non_field_errors %}<div class="auth-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+          <div class="auth-field">
+            <label for="{{ form.username.id_for_label }}">Username</label>
+            {{ form.username }}
+            {% for error in form.username.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+          </div>
+          <div class="auth-field">
+            <label for="{{ form.password.id_for_label }}">Password</label>
+            {{ form.password }}
+            {% for error in form.password.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+          </div>
+          <button class="auth-submit" type="submit">Sign in</button>
+        </form>
+        <p class="auth-switch">New to Safar? <a href="{% url 'booking:signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Create an account</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+{% endblock %}

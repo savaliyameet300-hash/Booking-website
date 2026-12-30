@@ -1,8 +1,11 @@
 from datetime import date, timedelta
 
+from django.contrib.auth import login
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
 
+from .forms import SignUpForm
 from .models import Booking
 
 
@@ -121,3 +124,23 @@ def booking_detail(request, reference):
 def my_bookings(request):
 	bookings = Booking.objects.filter(session_key=request.session.session_key or '').order_by('-created_at')[:20]
 	return render(request, 'booking/my_bookings.html', {'bookings': bookings})
+
+
+def signup(request):
+	if request.user.is_authenticated:
+		return redirect('booking:search')
+
+	next_url = request.POST.get('next') or request.GET.get('next', '')
+	form = SignUpForm(request.POST if request.method == 'POST' else None)
+	if form.is_valid():
+		user = form.save()
+		login(request, user)
+		if url_has_allowed_host_and_scheme(
+			next_url,
+			allowed_hosts={request.get_host()},
+			require_https=request.is_secure(),
+		):
+			return redirect(next_url)
+		return redirect('booking:search')
+
+	return render(request, 'booking/signup.html', {'form': form, 'next': next_url})
