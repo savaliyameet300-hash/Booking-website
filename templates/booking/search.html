@@ -1,49 +1,196 @@
 {% extends 'booking/base.html' %}
+{% load static %}
 {% block content %}
-<main class="shell page-main">
-  <div class="intro-row">
-    <div><div class="eyebrow">A better way to get there</div><h1>Where to next?</h1><p class="intro-copy">Compare journeys, find your fare, and go a little further.</p></div>
-    <div class="member-note"><span class="spark" aria-hidden="true">✳</span>Member fares, without the fuss</div>
-  </div>
+<main class="home-main">
+  <section class="home-hero" aria-labelledby="home-title">
+    <img class="home-hero-image" src="{% static 'img/safar-journey.svg' %}" alt="">
+    <div class="shell home-hero-content">
+      <div class="hero-copy">
+        <div class="hero-eyebrow">A better way to get there</div>
+        <h1 id="home-title">Your next stop starts here.</h1>
+        <p>Compare flights, trains, and buses. Choose the journey that feels right.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="shell booking-stage">
   <section class="booking-box" id="book" aria-label="Search journeys">
     <div class="booking-top">
       <div class="mode-tabs" role="tablist" aria-label="Travel type">
-        {% for key, label in mode_labels.items %}<button class="mode-tab" type="button" role="tab" aria-selected="{% if mode == key %}true{% else %}false{% endif %}" data-mode="{{ key }}"><span class="mode-icon" aria-hidden="true">{% if key == 'flight' %}✈{% elif key == 'train' %}▤{% else %}▰{% endif %}</span>{{ label }}</button>{% endfor %}
+        {% for key, label in mode_labels.items %}
+          <button
+            class="mode-tab"
+            type="button"
+            role="tab"
+            aria-selected="{% if mode == key %}true{% else %}false{% endif %}"
+            data-mode="{{ key }}"
+          >
+            <span class="mode-icon" aria-hidden="true">
+              {% if key == 'flight' %}✈{% elif key == 'train' %}▤{% else %}▰{% endif %}
+            </span>
+            {{ label }}
+          </button>
+        {% endfor %}
       </div>
-      <div class="trip-toggle" id="trip-toggle" aria-label="Trip type" {% if mode == 'bus' %}hidden{% endif %}><button type="button" data-trip="round" class="{% if trip == 'round' %}selected{% endif %}">Round trip</button><button type="button" data-trip="oneway" class="{% if trip == 'oneway' %}selected{% endif %}">One way</button></div>
+      <div
+        class="trip-toggle"
+        id="trip-toggle"
+        aria-label="Trip type"
+        {% if mode == 'bus' %}hidden{% endif %}
+      >
+        <button type="button" data-trip="round" class="{% if trip == 'round' %}selected{% endif %}">Round trip</button>
+        <button type="button" data-trip="oneway" class="{% if trip == 'oneway' %}selected{% endif %}">One way</button>
+      </div>
     </div>
     <form method="get" action="{% url 'booking:search' %}" id="search-form">
-      <input type="hidden" name="mode" id="mode-input" value="{{ mode }}"><input type="hidden" name="trip" id="trip-input" value="{{ trip }}">
+      <input type="hidden" name="mode" id="mode-input" value="{{ mode }}">
+      <input type="hidden" name="trip" id="trip-input" value="{{ trip }}">
       <div class="search-fields">
-        <div class="field"><label for="origin">From</label><div class="input-wrap"><span aria-hidden="true">⌖</span><input id="origin" name="origin" value="{{ origin }}" required maxlength="100"></div></div>
-        <div class="swap-wrap"><button class="swap-button" id="swap-button" type="button" aria-label="Swap origin and destination">⇄</button></div>
-        <div class="field"><label for="destination">To</label><div class="input-wrap"><span aria-hidden="true">⌖</span><input id="destination" name="destination" value="{{ destination }}" required maxlength="100"></div></div>
-        <div class="field"><label for="departure">Departure</label><div class="input-wrap"><span aria-hidden="true">▦</span><input id="departure" name="departure" type="date" min="{{ today }}" value="{{ departure }}" required></div></div>
-        <div class="field" id="return-field" {% if trip == 'oneway' or mode == 'bus' %}hidden{% endif %}><label for="return-date">Return</label><div class="input-wrap"><span aria-hidden="true">▦</span><input id="return-date" name="return_date" type="date" min="{{ today }}" value="{{ return_date }}"></div></div>
-        <div class="field"><label for="passengers" id="passengers-label">{% if mode == 'bus' %}Passengers{% else %}Travellers{% endif %}</label><div class="input-wrap"><span aria-hidden="true">♙</span><select id="passengers" name="passengers">{% for count in '123456' %}<option value="{{ count }}" {% if passengers|stringformat:'s' == count %}selected{% endif %}>{{ count }} {% if count == '1' %}traveller{% else %}travellers{% endif %}</option>{% endfor %}</select></div></div>
+        <div class="field">
+          <label for="origin">From</label>
+          <div class="input-wrap">
+            <span aria-hidden="true">⌖</span>
+            <input id="origin" name="origin" value="{{ origin }}" required maxlength="100">
+          </div>
+        </div>
+        <div class="swap-wrap">
+          <button class="swap-button" id="swap-button" type="button" aria-label="Swap origin and destination">⇄</button>
+        </div>
+        <div class="field">
+          <label for="destination">To</label>
+          <div class="input-wrap">
+            <span aria-hidden="true">⌖</span>
+            <input id="destination" name="destination" value="{{ destination }}" required maxlength="100">
+          </div>
+        </div>
+        <div class="field">
+          <label for="departure">Departure</label>
+          <div class="input-wrap">
+            <span aria-hidden="true">▦</span>
+            <input id="departure" name="departure" type="date" min="{{ today }}" value="{{ departure }}" required>
+          </div>
+        </div>
+        <div class="field" id="return-field" {% if trip == 'oneway' or mode == 'bus' %}hidden{% endif %}>
+          <label for="return-date">Return</label>
+          <div class="input-wrap">
+            <span aria-hidden="true">▦</span>
+            <input id="return-date" name="return_date" type="date" min="{{ today }}" value="{{ return_date }}">
+          </div>
+        </div>
+        <div class="field">
+          <label for="passengers" id="passengers-label">
+            {% if mode == 'bus' %}Passengers{% else %}Travellers{% endif %}
+          </label>
+          <div class="input-wrap">
+            <span aria-hidden="true">♙</span>
+            <select id="passengers" name="passengers">
+              {% for count in '123456' %}
+                <option value="{{ count }}" {% if passengers|stringformat:'s' == count %}selected{% endif %}>
+                  {{ count }} {% if count == '1' %}traveller{% else %}travellers{% endif %}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
         <button class="search-button" type="submit"><span aria-hidden="true">⌕</span>Search journeys</button>
       </div>
-      <div class="quick-row"><div class="popular"><strong>Popular:</strong>{% for from_city, to_city, label in popular_routes %}<button class="route-chip" type="button" data-from="{{ from_city }}" data-to="{{ to_city }}">{{ label }}</button>{% endfor %}</div><div class="direct-note"><span></span>All fares, one simple search</div></div>
+      <div class="quick-row">
+        <div class="popular">
+          <strong>Popular:</strong>
+          {% for from_city, to_city, label in popular_routes %}
+            <button class="route-chip" type="button" data-from="{{ from_city }}" data-to="{{ to_city }}">{{ label }}</button>
+          {% endfor %}
+        </div>
+        <div class="direct-note"><span></span>All fares, one simple search</div>
+      </div>
     </form>
   </section>
+  </div>
 
+  <div class="shell page-main home-results-wrap">
   <section class="results-section" id="results" aria-live="polite">
-    <div class="section-heading"><div><div class="eyebrow">Compare {{ mode_label|lower }} and find your fare</div><h2>{{ mode_label }} to {{ destination }}</h2></div>
-      <form class="sort-control" method="get" action="{% url 'booking:search' %}"><input type="hidden" name="mode" value="{{ mode }}"><input type="hidden" name="trip" value="{{ trip }}"><input type="hidden" name="origin" value="{{ origin }}"><input type="hidden" name="destination" value="{{ destination }}"><input type="hidden" name="departure" value="{{ departure }}"><input type="hidden" name="return_date" value="{{ return_date }}"><input type="hidden" name="passengers" value="{{ passengers }}">Sort by <select name="sort" aria-label="Sort journeys" onchange="this.form.submit()"><option value="recommended" {% if sort == 'recommended' %}selected{% endif %}>Recommended</option><option value="price" {% if sort == 'price' %}selected{% endif %}>Lowest price</option><option value="duration" {% if sort == 'duration' %}selected{% endif %}>Shortest trip</option></select></form>
+    <div class="section-heading">
+      <div>
+        <div class="eyebrow">Compare {{ mode_label|lower }} and find your fare</div>
+        <h2>{{ mode_label }} to {{ destination }}</h2>
+      </div>
+      <form class="sort-control" method="get" action="{% url 'booking:search' %}">
+        <input type="hidden" name="mode" value="{{ mode }}">
+        <input type="hidden" name="trip" value="{{ trip }}">
+        <input type="hidden" name="origin" value="{{ origin }}">
+        <input type="hidden" name="destination" value="{{ destination }}">
+        <input type="hidden" name="departure" value="{{ departure }}">
+        <input type="hidden" name="return_date" value="{{ return_date }}">
+        <input type="hidden" name="passengers" value="{{ passengers }}">
+        Sort by
+        <select name="sort" aria-label="Sort journeys" onchange="this.form.submit()">
+          <option value="recommended" {% if sort == 'recommended' %}selected{% endif %}>Recommended</option>
+          <option value="price" {% if sort == 'price' %}selected{% endif %}>Lowest price</option>
+          <option value="duration" {% if sort == 'duration' %}selected{% endif %}>Shortest trip</option>
+        </select>
+      </form>
     </div>
     <div class="results-layout">
       <div class="results-list">
-        {% for journey in journeys %}<article class="result-card">
-          <div class="provider"><div class="provider-logo">{{ journey.code }}</div><div><div class="provider-name">{{ journey.operator }}</div><div class="provider-meta">{{ journey.details }}</div></div></div>
-          <div class="timing"><div class="time-block"><strong>{{ journey.depart }}</strong><span>{{ origin }}</span></div><div class="journey-line"><span>{{ journey.stops }}</span></div><div class="time-block"><strong>{{ journey.arrive }}</strong><span>{{ destination }}</span></div></div>
-          <div class="duration">{{ journey.duration }}<small>{% if journey.tag %}<b>{{ journey.tag }}</b>{% else %}{{ journey.stops }}{% endif %}</small></div>
-          <div class="fare"><strong>${{ journey.fare }}</strong><span>per traveller</span><form method="post" action="{% url 'booking:create' %}">{% csrf_token %}<input type="hidden" name="mode" value="{{ mode }}"><input type="hidden" name="journey" value="{{ journey.index }}"><input type="hidden" name="origin" value="{{ origin }}"><input type="hidden" name="destination" value="{{ destination }}"><input type="hidden" name="departure" value="{{ departure }}"><input type="hidden" name="return_date" value="{{ return_date }}"><input type="hidden" name="trip" value="{{ trip }}"><input type="hidden" name="passengers" value="{{ passengers }}"><button class="choose-button" type="submit">Select fare</button></form></div>
-        </article>{% empty %}<div class="empty-state">No journeys found for this route. Try another search.</div>{% endfor %}
+        {% for journey in journeys %}
+          <article class="result-card">
+            <div class="provider">
+              <div class="provider-logo">{{ journey.code }}</div>
+              <div>
+                <div class="provider-name">{{ journey.operator }}</div>
+                <div class="provider-meta">{{ journey.details }}</div>
+              </div>
+            </div>
+            <div class="timing">
+              <div class="time-block"><strong>{{ journey.depart }}</strong><span>{{ origin }}</span></div>
+              <div class="journey-line"><span>{{ journey.stops }}</span></div>
+              <div class="time-block"><strong>{{ journey.arrive }}</strong><span>{{ destination }}</span></div>
+            </div>
+            <div class="duration">
+              {{ journey.duration }}
+              <small>{% if journey.tag %}<b>{{ journey.tag }}</b>{% else %}{{ journey.stops }}{% endif %}</small>
+            </div>
+            <div class="fare">
+              <strong>${{ journey.fare }}</strong>
+              <span>per traveller</span>
+              <form method="post" action="{% url 'booking:create' %}">
+                {% csrf_token %}
+                <input type="hidden" name="mode" value="{{ mode }}">
+                <input type="hidden" name="journey" value="{{ journey.index }}">
+                <input type="hidden" name="origin" value="{{ origin }}">
+                <input type="hidden" name="destination" value="{{ destination }}">
+                <input type="hidden" name="departure" value="{{ departure }}">
+                <input type="hidden" name="return_date" value="{{ return_date }}">
+                <input type="hidden" name="trip" value="{{ trip }}">
+                <input type="hidden" name="passengers" value="{{ passengers }}">
+                <button class="choose-button" type="submit">Select fare</button>
+              </form>
+            </div>
+          </article>
+        {% empty %}
+          <div class="empty-state">No journeys found for this route. Try another search.</div>
+        {% endfor %}
       </div>
-      <aside class="side-panel" id="inspiration"><div class="side-photo"><img src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&amp;fit=crop&amp;w=800&amp;q=85" alt="A quiet mountain lake surrounded by green peaks"><span class="photo-tag">The scenic route</span></div><div class="side-copy"><div class="eyebrow">Make the journey count</div><h3>Good trips start before you arrive.</h3><p>Find a slower train, a window seat, or a new stop along the way.</p><a class="side-link" href="#book">Explore your options <span aria-hidden="true">→</span></a></div></aside>
+      <aside class="side-panel" id="inspiration">
+        <div class="side-photo">
+          <img src="{% static 'img/safar-journey.svg' %}" alt="">
+          <span class="photo-tag">The scenic route</span>
+        </div>
+        <div class="side-copy">
+          <div class="eyebrow">Make the journey count</div>
+          <h3>Good trips start before you arrive.</h3>
+          <p>Find a slower train, a window seat, or a new stop along the way.</p>
+          <a class="side-link" href="#book">Explore your options <span aria-hidden="true">→</span></a>
+        </div>
+      </aside>
     </div>
     <p class="demo-note">Sample schedules and fares shown for demonstration. Final availability and prices are set by the travel operator.</p>
   </section>
-  <div class="trust-row"><div class="trust-item"><span aria-hidden="true">◇</span><span><strong>Secure booking</strong>Your details stay protected</span></div><div class="trust-item"><span aria-hidden="true">☷</span><span><strong>Clear choices</strong>No surprise fees at checkout</span></div><div class="trust-item"><span aria-hidden="true">◷</span><span><strong>Flexible plans</strong>Easy changes on select fares</span></div></div>
+  <div class="trust-row">
+    <div class="trust-item"><span aria-hidden="true">◇</span><span><strong>Secure booking</strong>Your details stay protected</span></div>
+    <div class="trust-item"><span aria-hidden="true">☷</span><span><strong>Clear choices</strong>No surprise fees at checkout</span></div>
+    <div class="trust-item"><span aria-hidden="true">◷</span><span><strong>Flexible plans</strong>Easy changes on select fares</span></div>
+  </div>
+  </div>
 </main>
 {% endblock %}

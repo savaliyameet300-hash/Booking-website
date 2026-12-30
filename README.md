@@ -1,4 +1,4 @@
-# Wayfarer
+# Safar
 
 A Django booking-site prototype for comparing bus, train, and flight journeys. Search results are sample data; selecting a fare stores a demo reservation in the local SQLite database. The prototype does not connect to travel operators or collect payment.
 

@@ -1,5 +1,48 @@
 {% extends 'booking/base.html' %}
-{% block title %}Booking saved — Wayfarer{% endblock %}
+{% block title %}Booking saved — Safar{% endblock %}
 {% block content %}
-<main class="shell page-main narrow-main"><section class="confirmation-panel"><div class="confirmed-mark" aria-hidden="true">✓</div><div class="eyebrow">Booking saved</div><h1>Your next trip is taking shape.</h1><p class="intro-copy">Your demo reservation is recorded. This prototype does not issue tickets or process payment.</p><div class="confirmation-route"><div><span>From</span><strong>{{ booking.origin }}</strong></div><span class="route-arrow" aria-hidden="true">→</span><div><span>To</span><strong>{{ booking.destination }}</strong></div></div><dl class="booking-details"><div><dt>Reference</dt><dd>{{ booking.reference|upper }}</dd></div><div><dt>Travel</dt><dd>{{ booking.get_mode_display }} · {{ booking.operator }}</dd></div><div><dt>Departure</dt><dd>{{ booking.departure_date|date:'D, M j, Y' }}{% if booking.return_date %} · Return {{ booking.return_date|date:'M j, Y' }}{% endif %}</dd></div><div><dt>Passengers</dt><dd>{{ booking.passengers }}</dd></div><div><dt>Total sample fare</dt><dd>${{ booking.total }}</dd></div></dl><div class="confirmation-actions"><a class="search-button" href="{% url 'booking:search' %}">Search another trip</a><a class="secondary-button" href="{% url 'booking:list' %}">View my bookings</a></div></section></main>
+<main class="shell page-main narrow-main">
+  <section class="confirmation-panel">
+    <div class="confirmed-mark" aria-hidden="true">✓</div>
+    <div class="eyebrow">Booking saved</div>
+    <h1>Your next trip is taking shape.</h1>
+    <p class="intro-copy">Your demo reservation is recorded. This prototype does not issue tickets or process payment.</p>
+    <div class="confirmation-route">
+      <div><span>From</span><strong>{{ booking.origin }}</strong></div>
+      <span class="route-arrow" aria-hidden="true">→</span>
+      <div><span>To</span><strong>{{ booking.destination }}</strong></div>
+    </div>
+    <dl class="booking-details">
+      <div>
+        <dt>Reference</dt>
+        <dd>{{ booking.reference|upper }}</dd>
+      </div>
+      <div>
+        <dt>Travel</dt>
+        <dd>{{ booking.get_mode_display }} · {{ booking.operator }}</dd>
+      </div>
+      <div>
+        <dt>Departure</dt>
+        <dd>
+          {{ booking.departure_date|date:'D, M j, Y' }}
+          {% if booking.return_date %}
+            · Return {{ booking.return_date|date:'M j, Y' }}
+          {% endif %}
+        </dd>
+      </div>
+      <div>
+        <dt>Passengers</dt>
+        <dd>{{ booking.passengers }}</dd>
+      </div>
+      <div>
+        <dt>Total sample fare</dt>
+        <dd>${{ booking.total }}</dd>
+      </div>
+    </dl>
+    <div class="confirmation-actions">
+      <a class="search-button" href="{% url 'booking:search' %}">Search another trip</a>
+      <a class="secondary-button" href="{% url 'booking:list' %}">View my bookings</a>
+    </div>
+  </section>
+</main>
 {% endblock %}

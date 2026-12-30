@@ -1,7 +1,36 @@
 {% extends 'booking/base.html' %}
-{% block title %}My bookings — Wayfarer{% endblock %}
+{% block title %}My bookings — Safar{% endblock %}
 {% block content %}
-<main class="shell page-main"><div class="intro-row"><div><div class="eyebrow">Your travel, in one place</div><h1>My bookings</h1><p class="intro-copy">Your recent demo reservations.</p></div><a class="search-button header-cta" href="{% url 'booking:search' %}">Book a trip</a></div>
-  <div class="saved-bookings">{% for booking in bookings %}<a class="saved-booking" href="{% url 'booking:detail' booking.reference %}"><div class="provider-logo">{{ booking.get_mode_display|slice:':2'|upper }}</div><div class="saved-route"><strong>{{ booking.origin }} <span aria-hidden="true">→</span> {{ booking.destination }}</strong><span>{{ booking.get_mode_display }} · {{ booking.operator }} · {{ booking.departure_date|date:'M j, Y' }}</span></div><div class="saved-total"><strong>${{ booking.total }}</strong><span>{{ booking.reference|upper|slice:':8' }}</span></div><span class="saved-arrow" aria-hidden="true">→</span></a>{% empty %}<div class="empty-state empty-bookings"><h2>No trips booked yet</h2><p>Your selected journeys will show up here.</p><a class="search-button" href="{% url 'booking:search' %}">Find a journey</a></div>{% endfor %}</div>
+<main class="shell page-main">
+  <div class="intro-row">
+    <div>
+      <div class="eyebrow">Your travel, in one place</div>
+      <h1>My bookings</h1>
+      <p class="intro-copy">Your recent demo reservations.</p>
+    </div>
+    <a class="search-button header-cta" href="{% url 'booking:search' %}">Book a trip</a>
+  </div>
+  <div class="saved-bookings">
+    {% for booking in bookings %}
+      <a class="saved-booking" href="{% url 'booking:detail' booking.reference %}">
+        <div class="provider-logo">{{ booking.get_mode_display|slice:':2'|upper }}</div>
+        <div class="saved-route">
+          <strong>{{ booking.origin }} <span aria-hidden="true">→</span> {{ booking.destination }}</strong>
+          <span>{{ booking.get_mode_display }} · {{ booking.operator }} · {{ booking.departure_date|date:'M j, Y' }}</span>
+        </div>
+        <div class="saved-total">
+          <strong>${{ booking.total }}</strong>
+          <span>{{ booking.reference|upper|slice:':8' }}</span>
+        </div>
+        <span class="saved-arrow" aria-hidden="true">→</span>
+      </a>
+    {% empty %}
+      <div class="empty-state empty-bookings">
+        <h2>No trips booked yet</h2>
+        <p>Your selected journeys will show up here.</p>
+        <a class="search-button" href="{% url 'booking:search' %}">Find a journey</a>
+      </div>
+    {% endfor %}
+  </div>
 </main>
 {% endblock %}

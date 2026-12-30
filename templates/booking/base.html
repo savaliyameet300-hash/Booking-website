@@ -1,28 +1,41 @@
 {% load static %}
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f7f3">
-  <title>{% block title %}Wayfarer — Find your way{% endblock %}</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'booking/site.css' %}">
-</head>
-<body>
-  <header class="shell topbar">
-    <a class="brand" href="{% url 'booking:search' %}" aria-label="Wayfarer home"><span class="brand-mark" aria-hidden="true">↗</span>Wayfarer</a>
-    <nav class="nav" aria-label="Main navigation">
-      <a class="{% if request.resolver_match.url_name == 'search' %}active{% endif %}" href="{% url 'booking:search' %}">Book a trip</a>
-      <a class="{% if request.resolver_match.url_name == 'list' %}active{% endif %}" href="{% url 'booking:list' %}">My bookings</a>
-      <a href="{% url 'booking:search' %}#inspiration">Travel inspiration</a>
-    </nav>
-    <div class="nav-actions"><a class="help-link" href="mailto:hello@wayfarer.example">Help</a><a class="account-button" href="{% url 'booking:list' %}" aria-label="View bookings"><span class="avatar">W</span><span>My trips</span></a></div>
-  </header>
-  {% if messages %}<div class="shell messages">{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
-  {% block content %}{% endblock %}
-  <script src="{% static 'booking/site.js' %}" defer></script>
-</body>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7f3">
+    <title>{% block title %}Safar — Find your way{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'booking/site.css' %}">
+  </head>
+  <body>
+    <header class="shell topbar">
+      <a class="brand" href="{% url 'booking:search' %}" aria-label="Safar home">
+        <span class="brand-mark" aria-hidden="true">↗</span>Safar
+      </a>
+      <nav class="nav" aria-label="Main navigation">
+        <a class="{% if request.resolver_match.url_name == 'search' %}active{% endif %}" href="{% url 'booking:search' %}">Book a trip</a>
+        <a class="{% if request.resolver_match.url_name == 'list' %}active{% endif %}" href="{% url 'booking:list' %}">My bookings</a>
+        <a href="{% url 'booking:search' %}#inspiration">Travel inspiration</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="help-link" href="mailto:hello@safar.example">Help</a>
+        <a class="account-button" href="{% url 'booking:list' %}" aria-label="View bookings">
+          <span class="avatar">S</span><span>My trips</span>
+        </a>
+      </div>
+    </header>
+    {% if messages %}
+      <div class="shell messages">
+        {% for message in messages %}
+          <div class="message {{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+    <script src="{% static 'booking/site.js' %}" defer></script>
+  </body>
 </html>
